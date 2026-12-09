@@ -1,0 +1,629 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>NEXORA AI</title>
+<style>
+:root{
+ --bg:#080808;--panel:#111;--surface:#191919;--text:#f5f5f5;
+ --muted:#999;--line:#292929;--accent:#fff;--font:15px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,system-ui,sans-serif;font-size:var(--font);
+ overflow:hidden;transition:background .3s,color .3s}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:inherit}
+.hidden{display:none!important}
+body.light{
+ --bg:#f5f5f5;--panel:#fff;--surface:#eee;--text:#151515;
+ --muted:#777;--line:#ddd;--accent:#171717;
+}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+ outline:2px solid var(--accent);outline-offset:3px
+}
+#authScreen{
+ position:fixed;inset:0;z-index:30;display:grid;place-items:center;
+ padding:20px;background:radial-gradient(ellipse at 50% 0%,#444 0%,#171717 38%,#050505 100%);
+ animation:fade .6s
+}
+.auth-box{width:min(100%,420px);text-align:center}
+.orb{
+ width:85px;height:85px;margin:0 auto 24px;border-radius:50%;
+ background:linear-gradient(135deg,#fff,#888,#171717);
+ box-shadow:0 0 65px #fff3;animation:float 3s ease-in-out infinite
+}
+.brand{font-size:30px;font-weight:900;letter-spacing:4px}
+.brand span{color:#999}
+.auth-box h1{font-size:34px;margin:12px 0}
+.auth-box p{color:#aaa}
+.auth-actions{display:grid;gap:11px;margin-top:27px}
+.primary,.secondary,.guest{
+ padding:13px;border-radius:12px;font-weight:750;
+ transition:.2s;border:1px solid #fff
+}
+.primary{background:#fff;color:#080808}
+.secondary{background:#242424;color:white;border-color:#444}
+.guest{background:transparent;color:white;border-color:#444}
+.primary:hover,.secondary:hover,.guest:hover{transform:translateY(-3px);box-shadow:0 8px 25px #fff2}
+#app{height:100dvh;display:flex}
+.sidebar{
+ width:270px;flex-shrink:0;background:var(--panel);
+ border-right:1px solid var(--line);padding:17px;
+ display:flex;flex-direction:column;transition:.25s
+}
+.side-brand{font-size:22px;font-weight:900;letter-spacing:2px;margin:8px 3px 24px}
+.side-brand span{color:var(--muted)}
+.sidebtn{
+ width:100%;padding:12px;text-align:left;border:1px solid var(--line);
+ background:var(--surface);border-radius:11px;margin-bottom:9px;
+ transition:.2s
+}
+.sidebtn:hover{border-color:var(--muted);transform:translateY(-1px)}
+.new{background:var(--accent);color:var(--bg);font-weight:800}
+.section{font-size:10px;color:var(--muted);letter-spacing:2px;margin:22px 5px 10px}
+.history{flex:1;overflow:auto}
+.chat-item{
+ display:flex;align-items:center;gap:5px;padding:10px;
+ border-radius:9px;color:var(--muted);font-size:13px
+}
+.chat-item:hover,.chat-item.active{background:var(--surface);color:var(--text)}
+.chat-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.mini{background:none;border:0;color:var(--muted);padding:4px}
+.profile{border-top:1px solid var(--line);padding-top:13px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+ height:65px;flex-shrink:0;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;padding:0 19px
+}
+.top-left,.top-actions{display:flex;align-items:center;gap:10px}
+.icon{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:10px;padding:9px 12px
+}
+.icon:hover{background:var(--surface)}
+#messages{
+ flex:1;overflow:auto;padding:24px 15px;
+ display:flex;flex-direction:column;gap:19px
+}
+.welcome{margin:auto;text-align:center;max-width:570px;padding:20px}
+.welcome-logo{
+ width:67px;height:67px;border-radius:21px;margin:auto;
+ display:grid;place-items:center;font-size:28px;font-weight:900;color:#080808;
+ background:linear-gradient(135deg,#fff,#888,#222);
+ box-shadow:0 0 40px #fff2;animation:float 3s infinite
+}
+.welcome h1{font-size:34px;letter-spacing:-1px;margin:15px 0 8px}
+.welcome p{color:var(--muted)}
+.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:25px}
+.suggestions button{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:20px;padding:10px 13px;font-size:12px
+}
+.message{width:min(100%,800px);margin:auto;animation:rise .25s}
+.msg-label{font-size:11px;color:var(--muted);margin-bottom:7px;letter-spacing:1px}
+.bubble{
+ padding:14px 17px;border:1px solid var(--line);border-radius:15px;
+ background:var(--panel);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75
+}
+.user .bubble{background:var(--surface)}
+.message.error .bubble{border-color:#b55;color:#e99}
+.message-tools{display:flex;gap:12px;margin-top:7px}
+.message-tools button{background:none;border:0;color:var(--muted);font-size:11px;padding:3px}
+.message-tools button:hover{color:var(--text)}
+.typing span{
+ display:inline-block;width:6px;height:6px;border-radius:50%;
+ background:var(--text);margin-right:5px;animation:dot .8s infinite alternate
+}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+.composer-area{padding:10px 15px 16px}
+.composer{
+ max-width:800px;margin:auto;display:flex;align-items:flex-end;gap:9px;
+ background:var(--panel);border:1px solid var(--line);border-radius:17px;
+ padding:9px;box-shadow:0 0 30px #ffffff0b
+}
+#prompt{
+ flex:1;min-width:0;min-height:42px;max-height:140px;resize:none;
+ background:transparent;border:0;outline:0;color:var(--text);padding:10px
+}
+.send{background:var(--accent);color:var(--bg);border:0;border-radius:11px;padding:12px 17px;font-weight:900}
+.send:disabled{opacity:.4;cursor:not-allowed}
+.note{text-align:center;color:var(--muted);font-size:10px;margin-top:9px}
+.overlay{
+ position:fixed;inset:0;z-index:15;background:#000b;
+ display:none;align-items:center;justify-content:center;padding:15px
+}
+.overlay.show{display:flex}
+.modal{
+ width:min(100%,460px);max-height:90dvh;overflow:auto;
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:19px;padding:23px;animation:rise .2s
+}
+.modal h2{margin-top:0}
+.close{float:right;border:0;background:none;color:var(--muted);font-size:22px}
+.field,.setting{display:block;margin:14px 0}
+.field span,.setting label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.field input,.setting input,.setting select,.setting textarea{
+ width:100%;padding:11px;background:var(--surface);
+ color:var(--text);border:1px solid var(--line);border-radius:10px
+}
+.setting{padding-bottom:13px;border-bottom:1px solid var(--line)}
+.modal .primary{width:100%;margin-top:10px}
+.switch{text-align:center;font-size:13px;color:var(--muted)}
+.link{border:0;background:none;color:var(--text);text-decoration:underline}
+.small{font-size:11px;color:var(--muted);line-height:1.5}
+.colors{display:flex;gap:11px;flex-wrap:wrap}
+.color{height:29px;width:29px;border:2px solid white;border-radius:50%}
+.actions{display:flex;gap:8px}
+.actions button{flex:1}
+#toast{
+ position:fixed;bottom:25px;left:50%;transform:translate(-50%,15px);
+ opacity:0;pointer-events:none;z-index:50;background:#fff;color:#111;
+ padding:11px 18px;border-radius:30px;font-size:12px;transition:.25s
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes float{50%{transform:translateY(-9px)}}
+@keyframes dot{to{opacity:.2;transform:translateY(-4px)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(max-width:700px){
+ .sidebar{position:fixed;z-index:10;inset:0 auto 0 0;transform:translateX(-105%);box-shadow:10px 0 30px #0008}
+ .sidebar.open{transform:translateX(0)}
+ #menu{display:block}
+ .topbar{padding:0 11px}
+ #messages{padding:17px 10px}
+ .composer-area{padding:8px 9px 12px}
+ .welcome h1{font-size:27px}
+}
+@media(min-width:701px){#menu{display:none}}
+</style>
+</head>
+<body>
+
+<div id="authScreen">
+ <div class="auth-box">
+  <div class="orb"></div>
+  <div class="brand">NEXORA<span> AI</span></div>
+  <h1>Think beyond.</h1>
+  <p>Your intelligent space for ideas and answers.</p>
+  <div class="auth-actions">
+   <button class="primary" id="startLogin">Sign In / Log In</button>
+   <button class="secondary" id="startCreate">Create Account</button>
+   <button class="guest" id="startGuest">Continue as Guest →</button>
+  </div>
+  <p class="small">Welcome to NEXORA AI</p>
+ </div>
+</div>
+
+<div id="app" class="hidden">
+ <aside class="sidebar" id="sidebar">
+  <div class="side-brand">NEXORA<span> AI.</span></div>
+  <button class="sidebtn new" id="newChat">＋ New Chat</button>
+  <button class="sidebtn" id="settingsBtn">⚙ Settings</button>
+  <button class="sidebtn" id="searchBtn">⌕ Search chats</button>
+  <div class="section">CHAT HISTORY</div>
+  <div class="history" id="history"></div>
+  <div class="profile">
+   <button class="sidebtn" id="profileBtn">♙ Guest</button>
+  </div>
+ </aside>
+
+ <main class="main">
+  <header class="topbar">
+   <div class="top-left">
+    <button class="icon" id="menu">☰</button>
+    <strong>NEXORA AI</strong>
+    <span class="small">● Assistant</span>
+   </div>
+   <div class="top-actions">
+    <button class="icon" id="themeBtn">◐</button>
+    <button class="icon" id="topSettings">⚙</button>
+   </div>
+  </header>
+  <section id="messages">
+   <div class="welcome" id="welcome">
+    <div class="welcome-logo">N</div>
+    <h1>What can I help with?</h1>
+    <p>A new level of intelligence starts here.</p>
+    <div class="suggestions">
+     <button data-prompt="Explain artificial intelligence simply">✦ Explain something</button>
+     <button data-prompt="Give me creative project ideas">✧ Get ideas</button>
+     <button data-prompt="Help me write code">⌘ Write code</button>
+     <button data-prompt="Tell me something interesting">◈ Explore</button>
+    </div>
+   </div>
+  </section>
+  <div class="composer-area">
+   <div class="composer">
+    <textarea id="prompt" rows="1" placeholder="Message NEXORA AI..."></textarea>
+    <button class="send" id="sendBtn">↑</button>
+   </div>
+   <div class="note">AI can make mistakes. Verify important information.</div>
+  </div>
+ </main>
+</div>
+
+<div class="overlay" id="authModal">
+ <div class="modal">
+  <button class="close" data-close="authModal">×</button>
+  <h2 id="authTitle">Welcome back</h2>
+  <form id="authForm">
+   <label class="field hidden" id="nameField"><span>Your name</span><input id="authName"></label>
+   <label class="field"><span>Email</span><input id="authEmail" type="email" required></label>
+   <label class="field"><span>Password</span><input id="authPassword" type="password" required minlength="6"></label>
+   <button class="primary" id="authSubmit">Log In</button>
+  </form>
+  <p class="switch"><span id="switchText">New here?</span> <button class="link" id="switchAuth">Create account</button></p>
+  <p class="small">Demo accounts are stored only in this browser. Do not use real passwords.</p>
+  <p class="small" id="authError"></p>
+ </div>
+</div>
+
+<div class="overlay" id="settingsModal">
+ <div class="modal">
+  <button class="close" data-close="settingsModal">×</button>
+  <h2>Settings & Personalization</h2>
+
+  <div class="setting">
+   <label>OpenRouter API Key</label>
+   <input id="apiKey" type="password" placeholder="sk-or-v1-..." autocomplete="off">
+   <p class="small">Saved only in this browser. Never publish this key in your HTML.</p>
+  </div>
+
+  <div class="setting">
+   <label>AI Model ID</label>
+   <input id="modelId" placeholder="provider/model-name">
+   <p class="small">Enter the exact model ID from OpenRouter.</p>
+  </div>
+
+  <div class="setting">
+   <label>Temperature</label>
+   <input id="temperature" type="number" min="0" max="2" step="0.1" value="0.7">
+   <p class="small">Lower = more focused. Higher = more creative.</p>
+  </div>
+
+  <div class="setting">
+   <label>Maximum response tokens</label>
+   <select id="maxTokens">
+    <option value="512">512</option>
+    <option value="1024">1024</option>
+    <option value="2048" selected>2048</option>
+    <option value="4096">4096</option>
+   </select>
+  </div>
+
+  <div class="setting">
+   <label>System instructions / AI personality</label>
+   <textarea id="systemPrompt" rows="3" placeholder="You are NEXORA AI, a helpful assistant..."></textarea>
+  </div>
+
+  <div class="setting">
+   <label>Appearance</label>
+   <select id="themeSelect">
+    <option value="dark">Midnight Black</option>
+    <option value="light">Pure White</option>
+   </select>
+  </div>
+
+  <div class="setting">
+   <label>Accent colour</label>
+   <div class="colors">
+    <button class="color" style="background:#fff" data-color="#ffffff"></button>
+    <button class="color" style="background:#a18bff" data-color="#a18bff"></button>
+    <button class="color" style="background:#3999ff" data-color="#3999ff"></button>
+    <button class="color" style="background:#20c99a" data-color="#20c99a"></button>
+    <button class="color" style="background:#ff7a9b" data-color="#ff7a9b"></button>
+    <button class="color" style="background:#ffb347" data-color="#ffb347"></button>
+   </div>
+  </div>
+
+  <div class="setting">
+   <label>Font size</label>
+   <select id="fontSelect">
+    <option value="13px">Small</option>
+    <option value="15px">Medium</option>
+    <option value="17px">Large</option>
+    <option value="19px">Extra large</option>
+   </select>
+  </div>
+
+  <div class="setting">
+   <label>Conversation management</label>
+   <div class="actions">
+    <button class="sidebtn" id="exportBtn">Export chats</button>
+    <button class="sidebtn" id="clearBtn">Clear all</button>
+   </div>
+  </div>
+
+  <button class="primary" id="saveSettings">Save Settings</button>
+ </div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* NEXORA AI - SINGLE FILE EDITION */
+
+const $=id=>document.getElementById(id);
+
+const KEY={
+ chats:"nexora_chats_v4",
+ theme:"nexora_theme_v4",
+ accent:"nexora_accent_v4",
+ font:"nexora_font_v4",
+ profile:"nexora_profile_v4",
+ users:"nexora_users_v4",
+ api:"nexora_api_v4",
+ model:"nexora_model_v4",
+ temp:"nexora_temp_v4",
+ tokens:"nexora_tokens_v4",
+ system:"nexora_system_v4"
+};
+
+function read(key,fallback){
+ try{
+  const value=localStorage.getItem(key);
+  return value===null?fallback:JSON.parse(value);
+ }catch(error){return fallback}
+}
+function write(key,value){
+ try{
+  localStorage.setItem(key,JSON.stringify(value));
+  return true;
+ }catch(error){
+  toast("Storage full. Export some chats.");
+  return false;
+ }
+}
+function toast(message){
+ const box=$("toast");
+ box.textContent=message;
+ box.classList.add("show");
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>box.classList.remove("show"),2400);
+}
+function makeId(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
+
+let chats=read(KEY.chats,[]);
+if(!Array.isArray(chats))chats=[];
+let activeId=chats[0]?.id||null;
+let profile=read(KEY.profile,null);
+let authMode="login";
+let busy=false;
+let controller=null;
+let requestId=0;
+
+function chat(){
+ return chats.find(c=>c.id===activeId)||null;
+}
+function persist(){
+ write(KEY.chats,chats);
+}
+function show(id){
+ $(id).classList.add("show");
+}
+function hide(id){
+ $(id).classList.remove("show");
+}
+function closeSidebar(){
+ $("sidebar").classList.remove("open");
+}
+
+/* CHAT CREATION */
+
+function newChat(){
+ const c={id:makeId(),title:"New chat",messages:[]};
+ chats.unshift(c);
+ activeId=c.id;
+ persist();
+ render();
+ closeSidebar();
+ $("prompt").focus();
+}
+
+/* MESSAGE DISPLAY */
+
+function addBubble(role,content){
+ const article=document.createElement("article");
+ article.className="message "+role;
+
+ const label=document.createElement("div");
+ label.className="msg-label";
+ label.textContent=role==="user"?"YOU":"NEXORA AI";
+
+ const body=document.createElement("div");
+ body.className="bubble";
+ body.textContent=content;
+
+ article.append(label,body);
+
+ if(role==="assistant"){
+  const tools=document.createElement("div");
+  tools.className="message-tools";
+
+  const copy=document.createElement("button");
+  copy.textContent="Copy";
+  copy.onclick=()=>{
+   if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(content).then(()=>toast("Copied!")).catch(()=>toast("Copy unavailable."));
+   }else toast("Clipboard unavailable.");
+  };
+
+  const regenerate=document.createElement("button");
+  regenerate.textContent="Regenerate";
+  regenerate.onclick=regenerateLast;
+
+  tools.append(copy,regenerate);
+  article.append(tools);
+ }
+
+ $("messages").append(article);
+ $("messages").scrollTop=$("messages").scrollHeight;
+ return body;
+}
+
+function showTyping(){
+ const body=addBubble("assistant","");
+ body.classList.add("typing");
+ body.innerHTML="<span></span><span></span><span></span>";
+ return body;
+}
+
+function render(){
+ const c=chat();
+ $("welcome").classList.toggle("hidden",!!(c&&c.messages.length));
+
+ $("messages").querySelectorAll(".message").forEach(e=>e.remove());
+
+ if(c){
+  c.messages.forEach(m=>addBubble(m.role,m.content));
+ }
+ renderHistory();
+}
+
+/* CHAT HISTORY */
+
+function renderHistory(filter=""){
+ const list=$("history");
+ list.replaceChildren();
+
+ chats.filter(c=>(c.title||"").toLowerCase().includes(filter.toLowerCase()))
+ .forEach(c=>{
+  const row=document.createElement("div");
+  row.className="chat-item"+(c.id===activeId?" active":"");
+
+  const title=document.createElement("span");
+  title.className="chat-title";
+  title.textContent=c.title||"New chat";
+  title.onclick=()=>{
+   if(busy)stopGeneration();
+   activeId=c.id;
+   render();
+   closeSidebar();
+  };
+
+  const rename=document.createElement("button");
+  rename.className="mini";
+  rename.textContent="✎";
+  rename.title="Rename";
+  rename.onclick=()=>{
+   const name=prompt("Rename conversation:",c.title);
+   if(name&&name.trim()){
+    c.title=name.trim().slice(0,60);
+    persist();
+    renderHistory(filter);
+   }
+  };
+
+  const del=document.createElement("button");
+  del.className="mini";
+  del.textContent="×";
+  del.title="Delete";
+  del.onclick=()=>{
+   if(busy&&activeId===c.id)stopGeneration();
+   chats=chats.filter(x=>x.id!==c.id);
+   if(activeId===c.id)activeId=chats[0]?.id||null;
+   persist();
+   render();
+  };
+
+  row.append(title,rename,del);
+  list.append(row);
+ });
+}
+
+/* OPENROUTER CONNECTION */
+
+async function send(){
+ if(busy)return;
+
+ const input=$("prompt");
+ const text=input.value.trim();
+
+ if(!text)return;
+
+ const apiKey=read(KEY.api,"");
+ const model=read(KEY.model,"");
+
+ if(!apiKey||!model){
+  toast("Add your API key and Model ID in Settings first.");
+  show("settingsModal");
+  return;
+ }
+
+ if(!chat())newChat();
+
+ const c=chat();
+ c.messages.push({role:"user",content:text});
+
+ if(c.messages.length===1)c.title=text.slice(0,40);
+
+ input.value="";
+ input.style.height="42px";
+
+ persist();
+ render();
+
+ await requestAI(c);
+}
+
+async function requestAI(c){
+ if(busy)return;
+
+ busy=true;
+ $("sendBtn").disabled=true;
+
+ const myRequest=++requestId;
+ controller=new AbortController();
+
+ const typing=showTyping();
+
+ try{
+  const apiKey=read(KEY.api,"");
+  const model=read(KEY.model,"");
+
+  const temp=Number(read(KEY.temp,0.7));
+  const tokens=Number(read(KEY.tokens,2048));
+  const system=read(KEY.system,"You are NEXORA AI, a helpful, accurate and friendly AI assistant. Answer in the user's language.");
+
+  const messages=[
+   {role:"system",content:system},
+   ...c.messages.map(m=>({role:m.role,content:m.content}))
+  ];
+
+  const response=await fetch(
+   "https://openrouter.ai/api/v1/chat/completions",
+   {
+    method:"POST",
+    signal:controller.signal,
+    headers:{
+     "Authorization":"Bearer "+apiKey,
+     "Content-Type":"application/json",
+     "X-Title":"NEXORA AI"
+    },
+    body:JSON.stringify({
+     model:model,
+     messages:messages,
+     temperature:Number.isFinite(temp)?Math.min(2,Math.max(0,temp)):0.7,
+     max_tokens:Number.isFinite(tokens)?Math.max(1,Math.min(8192,tokens)):2048
+    })
+   }
+  );
+
+  const data=await response.json();
+
+  if(!response.ok){
+   const detail=data?.error?.message||"HTTP "+response.status;
+   throw new Error(detail);
+  }
+
+  const answer=data?.choices?.[0]?.message?.content;
+
+  if(typeof answer!=="string"||!answer.tri
